@@ -110,11 +110,21 @@ def dashboard(request:Request):
     total=sum(x['amount_cents'] for x in rows); groups=[(cat,sum(x['amount_cents'] for x in rows if x['category']==cat)) for cat in CATEGORIES]; groups=sorted([(cat,v,round(v*100/total) if total else 0) for cat,v in groups if v],key=lambda x:-x[1])
     return render(request,'dashboard',s,rows=rows[:5],total=total,count=len(rows),groups=groups,month=date.today().strftime('%B %Y'))
 @app.get('/history')
-def history(request:Request):
+def history(request:Request,q:str='',category:str=''):
     s=session(request)
     if not s or not s['user_id']: return redirect('/login')
-    with db() as c: rows=c.execute('SELECT * FROM expenses WHERE user_id=? ORDER BY spent_on DESC,id DESC',(s['user_id'],)).fetchall()
-    return render(request,'history',s,rows=rows)
+    q=q.strip()[:120]
+    category=category if category in CATEGORIES else ''
+    sql='SELECT * FROM expenses WHERE user_id=?'
+    params=[s['user_id']]
+    if q:
+        sql+=' AND instr(lower(description),lower(?))>0'; params.append(q)
+    if category:
+        sql+=' AND category=?'; params.append(category)
+    with db() as c:
+        rows=c.execute(sql+' ORDER BY spent_on DESC,id DESC',params).fetchall()
+        total=c.execute('SELECT COUNT(*) FROM expenses WHERE user_id=?',(s['user_id'],)).fetchone()[0]
+    return render(request,'history',s,rows=rows,q=q,selected_category=category,total=total)
 @app.get('/expense/new')
 def new_expense(request:Request):
     s=session(request)

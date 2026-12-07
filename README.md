@@ -27,3 +27,6 @@ This is a local course prototype, not a production financial product. Public dep
 
 ## Review 3
 See REVIEW3.md and REVIEW3_TEST_RESULTS.txt for actual automated checks. Five tests passed on November 30, 2026. The public research page uses #integrated-build. The app runs locally; GitHub Pages does not execute Python.
+
+## Review 4
+History supports description search and category filtering. Existing local accounts and expenses are preserved; no schema change is required. Run `python -m pytest -v` from the project root. The GitHub Actions workflow `.github/workflows/tests.yml` runs the same suite on pushes and pull requests using Python 3.11. See REVIEW4.md for checks and pending work. Keep database files and virtual environments out of GitHub.
